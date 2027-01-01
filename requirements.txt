@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+requests
+ddgs
+beautifulsoup4
