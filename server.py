@@ -10,9 +10,9 @@ from bs4 import BeautifulSoup
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
-MODEL = os.environ.get("MYRA_MODEL", "llama-3.3-70b-versatile")
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
+MODEL = os.environ.get("MYRA_MODEL", "meta-llama/llama-3.3-70b-instruct:free")
 SECRET_KEY = os.environ.get("MYRA_SECRET", "myra1234")
 
 class ChatReq(BaseModel):
@@ -33,26 +33,34 @@ class FixReq(BaseModel):
 
 @app.get("/")
 def home():
-    return {"status": "MYRA AI v4.0 24x7 Render Server Online"}
+    return {"status": "MYRA AI v4.0 24x7 OpenRouter Server Online"}
 
 def verify_key(x_api_key: str):
     if SECRET_KEY and x_api_key != SECRET_KEY:
         raise HTTPException(status_code=401, detail="Invalid Secret Password")
 
-def groq_headers():
-    if not GROQ_API_KEY:
-        raise HTTPException(status_code=500, detail="Render में GROQ_API_KEY सेट नहीं है।")
-    return {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
+def ai_headers():
+    key = OPENROUTER_API_KEY
+    if key.startswith("Sk-"):
+        key = "s" + key[1:]
+    if not key:
+        raise HTTPException(status_code=500, detail="Render में OPENROUTER_API_KEY सेट नहीं है।")
+    return {
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://ramkhima051-png.github.io/myra-/",
+        "X-Title": "MYRA AI v4.0"
+    }
 
 def ask_llm(prompt: str) -> str:
     res = requests.post(
-        GROQ_URL,
-        headers=groq_headers(),
+        OPENROUTER_URL,
+        headers=ai_headers(),
         json={"model": MODEL, "messages": [{"role": "user", "content": prompt}], "temperature": 0.4},
         timeout=90
     )
     if not res.ok:
-        raise HTTPException(status_code=502, detail=f"Groq Error: {res.text[:200]}")
+        raise HTTPException(status_code=502, detail=f"OpenRouter Error: {res.text[:200]}")
     return res.json()["choices"][0]["message"]["content"]
 
 def extract_code(text: str) -> str:
@@ -91,8 +99,8 @@ def chat_stream(req: ChatReq, x_api_key: str = Header(default="")):
 
     def generator():
         with requests.post(
-            GROQ_URL,
-            headers=groq_headers(),
+            OPENROUTER_URL,
+            headers=ai_headers(),
             json={"model": MODEL, "messages": msgs, "stream": True, "temperature": 0.6},
             stream=True,
             timeout=120
