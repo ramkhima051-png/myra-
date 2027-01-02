@@ -130,7 +130,7 @@
         <button class="btn-outline" id="closeSettingsBtn">बंद करें</button>
       </div>
       <div class="warn">आपका Server लिंक, पासवर्ड और GitHub Token सिर्फ आपके फोन के ब्राउज़र में सेव रहते हैं।</div>
-      <div class="field"><label>AI Server URL (Render / Colab)</label><input type="url" id="colabUrl" placeholder="[https://myra-7c6q.onrender.com](https://myra-7c6q.onrender.com)" /></div>
+      <div class="field"><label>AI Server URL (Render / Colab)</label><input type="url" id="colabUrl" placeholder="https://myra-7c6q.onrender.com" /></div>
       <div class="field"><label>Server Secret Password (MYRA_SECRET)</label><input type="password" id="colabSecret" placeholder="आपका गुप्त पासवर्ड" /></div>
       <div class="field">
         <label>आवाज़ की सेटिंग</label>
@@ -158,7 +158,7 @@
   </div>
 
   <script>
-    const $ = (id) => document.getElementById(id);
+    const el = (id) => document.getElementById(id);
 
     function safeGetJSON(key, fallback) {
       try {
@@ -250,7 +250,7 @@
         }));
         safeSetJSON("myra_chat_v4", compact);
       }
-      $("msgCount").textContent = messages.length;
+      el("msgCount").textContent = messages.length;
     }
 
     async function copyTextSafe(text) {
@@ -270,30 +270,30 @@
       } catch (_) { return false; }
     }
 
-    function updateClock() { $("clock").textContent = new Date().toLocaleTimeString("hi-IN"); }
+    function updateClock() { el("clock").textContent = new Date().toLocaleTimeString("hi-IN"); }
     setInterval(updateClock, 1000); updateClock();
     if (navigator.getBattery) {
       navigator.getBattery().then(b => {
-        const show = () => $("battery").textContent = `बैटरी: ${Math.round(b.level * 100)}%`;
+        const show = () => el("battery").textContent = "बैटरी: " + Math.round(b.level * 100) + "%";
         show(); b.addEventListener("levelchange", show);
       }).catch(() => {});
     }
 
     function updateBadges() {
-      $("colabStatus").textContent = cfg.colabUrl ? (cfg.colabSecret ? "जुड़ा हुआ (लॉक ऑन)" : "जुड़ा हुआ (बिना पासवर्ड)") : "Server URL नहीं जुड़ा";
-      $("ghStatus").textContent = cfg.ghToken ? `${cfg.ghOwner}/${cfg.ghRepo}` : "टोकन नहीं जुड़ा";
+      el("colabStatus").textContent = cfg.colabUrl ? (cfg.colabSecret ? "जुड़ा हुआ (लॉक ऑन)" : "जुड़ा हुआ (बिना पासवर्ड)") : "Server URL नहीं जुड़ा";
+      el("ghStatus").textContent = cfg.ghToken ? (cfg.ghOwner + "/" + cfg.ghRepo) : "टोकन नहीं जुड़ा";
       const labels = { chat: "💬 लाइव स्ट्रीम चैट", code: "💻 Python / HTML कोड", search: "🌐 गहरा वेब सर्च", fix: "🔧 GitHub ऑटो-फिक्स" };
-      $("activeModeLabel").textContent = labels[activeMode];
-      $("msgCount").textContent = messages.length;
+      el("activeModeLabel").textContent = labels[activeMode];
+      el("msgCount").textContent = messages.length;
     }
 
     document.querySelectorAll(".mode-tab").forEach(btn => {
       btn.onclick = () => {
         activeMode = btn.dataset.mode;
         document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b === btn));
-        $("fixBar").classList.toggle("show", activeMode === "fix");
+        el("fixBar").classList.toggle("show", activeMode === "fix");
         const hints = { chat: "बातचीत करें (लाइव स्ट्रीमिंग + मेमोरी)...", code: "Python या HTML/JS टास्क लिखें (उदा. HTML कैलकुलेटर बनाओ)...", search: "वेब पर क्या खोजना है लिखें...", fix: "इस फाइल में क्या बदलाव या बग फिक्स करना है लिखें..." };
-        $("cmdInput").placeholder = hints[activeMode];
+        el("cmdInput").placeholder = hints[activeMode];
         updateBadges();
       };
     });
@@ -339,7 +339,20 @@
       if (!opts.readOnly) {
         const saveGh = document.createElement("button");
         saveGh.className = "copy-mini";
-        const origLabel = opts.targetPath ? `GitHub पर अपडेट (${opts.targetPath})` : "GitHub पर सेव"; saveGh.textContent = origLabel; saveGh.onclick = async () => { if (saveGh.disabled) return; const defName = opts.targetPath \vert{}\vert{} (isHtml ? "preview.html" : (lang === "js" \vert{}\vert{} lang === "javascript" ? "script.js" : "scripts/myra_code.py")); const path = prompt("GitHub फाइल का नाम:", defName); if (!path \vert{}\vert{} !path.trim()) return; saveGh.disabled = true; saveGh.textContent = "सेव हो रहा है..."; try { await ghWriteFile(path.trim(), code, `Update ${path.trim()} via MYRA AI v4.8`);
+        const origLabel = opts.targetPath ? ("GitHub पर अपडेट (" + opts.targetPath + ")") : "GitHub पर सेव";
+        saveGh.textContent = origLabel;
+        saveGh.onclick = async () => {
+          if (saveGh.disabled) return;
+          let fallbackName = "scripts/myra_code.py";
+          if (isHtml) fallbackName = "preview.html";
+          else if (lang === "js" || lang === "javascript") fallbackName = "script.js";
+          const defName = opts.targetPath ? opts.targetPath : fallbackName;
+          const path = prompt("GitHub फाइल का नाम:", defName);
+          if (!path || !path.trim()) return;
+          saveGh.disabled = true;
+          saveGh.textContent = "सेव हो रहा है...";
+          try {
+            await ghWriteFile(path.trim(), code, "Update " + path.trim() + " via MYRA AI v4.8");
             saveGh.textContent = "सेव ✓";
             setTimeout(() => { saveGh.textContent = origLabel; saveGh.disabled = false; }, 1800);
           } catch (e) {
@@ -400,7 +413,7 @@
     }
 
     function buildMsgEl(m) {
-      const div = document.createElement("div"); div.className = `msg ${m.who}`;
+      const div = document.createElement("div"); div.className = "msg " + m.who;
       const p = document.createElement("div");
       renderFormattedText(p, m.text || "", m.who === "bot");
       div.appendChild(p);
@@ -411,17 +424,17 @@
     }
 
     function renderChat() {
-      const box = $("chat"); box.textContent = "";
+      const box = el("chat"); box.textContent = "";
       messages.forEach(m => box.appendChild(buildMsgEl(m).div));
       box.scrollTop = box.scrollHeight;
-      $("msgCount").textContent = messages.length;
+      el("msgCount").textContent = messages.length;
     }
 
     function addMsg(text, who, extra = {}) {
       const msg = Object.assign({ who, text }, extra);
       messages.push(msg);
       const { div, textEl } = buildMsgEl(msg);
-      const box = $("chat");
+      const box = el("chat");
       box.appendChild(div);
       while (box.children.length > 80) box.firstElementChild.remove();
       box.scrollTop = box.scrollHeight;
@@ -430,9 +443,9 @@
     }
 
     function renderNotes() {
-      const q = ($("noteSearch").value || "").trim().toLowerCase();
-      $("noteCount").textContent = notes.length;
-      const list = $("notesList"); list.textContent = "";
+      const q = (el("noteSearch").value || "").trim().toLowerCase();
+      el("noteCount").textContent = notes.length;
+      const list = el("notesList"); list.textContent = "";
       const filtered = notes.map((text, idx) => ({ text, idx })).filter(item => !q || item.text.toLowerCase().includes(q));
       if (!filtered.length) {
         const empty = document.createElement("div"); empty.style.color = "var(--muted)";
@@ -441,7 +454,7 @@
       }
       filtered.forEach(({ text, idx }) => {
         const row = document.createElement("div"); row.className = "note-item";
-        const span = document.createElement("span"); span.textContent = `• ${text}`; row.appendChild(span);
+        const span = document.createElement("span"); span.textContent = "• " + text; row.appendChild(span);
         const acts = document.createElement("div"); acts.className = "note-actions";
         const editBtn = document.createElement("button"); editBtn.textContent = "एडिट";
         editBtn.onclick = () => { const updated = prompt("नोट अपडेट करें:", notes[idx]); if (updated !== null && updated.trim()) { notes[idx] = updated.trim(); saveNotes(); } };
@@ -450,9 +463,8 @@
         acts.appendChild(editBtn); acts.appendChild(delBtn); row.appendChild(acts); list.appendChild(row);
       });
     }
-    $("noteSearch").addEventListener("input", renderNotes);
+    el("noteSearch").addEventListener("input", renderNotes);
 
-    // ===== फिक्स #1: cancel() के बाद 80ms सुरक्षित ब्रेक वाला Android Chrome TTS =====
     let hindiVoice = null;
     let speakTimer = null;
     let speakGen = 0;
@@ -487,7 +499,7 @@
     }
 
     function updateVoiceBtn() {
-      const btn = $("stopVoiceBtn");
+      const btn = el("stopVoiceBtn");
       btn.textContent = cfg.mute ? "🔇" : "🔊";
       btn.title = cfg.mute ? "आवाज़ बंद है (चालू करने के लिए टैप करें)" : "आवाज़ चालू है (बंद करने के लिए टैप करें)";
     }
@@ -582,25 +594,25 @@
       enqueueSpeech(text, speakGen);
     }
 
-    $("stopVoiceBtn").onclick = () => {
+    el("stopVoiceBtn").onclick = () => {
       cfg.mute = !cfg.mute;
       saveCfg();
       if (cfg.mute) {
         stopSpeaking();
-        $("status").textContent = "आवाज़ बंद (Mute) कर दी गई है";
+        el("status").textContent = "आवाज़ बंद (Mute) कर दी गई है";
       } else {
         unlockVoice();
-        $("status").textContent = "आवाज़ चालू है बॉस";
+        el("status").textContent = "आवाज़ चालू है बॉस";
         speak("आवाज़ चालू हो गई है बॉस।");
       }
     };
 
     function setDanger(on, persist = true) {
       document.body.classList.toggle("danger", !!on);
-      $("modeBtn").textContent = on ? "नॉर्मल" : "डेंजर";
+      el("modeBtn").textContent = on ? "नॉर्मल" : "डेंजर";
       if (persist) { cfg.danger = !!on; saveCfg(); }
     }
-    $("modeBtn").onclick = () => {
+    el("modeBtn").onclick = () => {
       unlockVoice();
       const isDanger = !document.body.classList.contains("danger");
       setDanger(isDanger, true);
@@ -608,7 +620,7 @@
       addMsg(reply, "bot", { system: true }); speak(reply);
     };
 
-    $("clearChatBtn").onclick = () => {
+    el("clearChatBtn").onclick = () => {
       if (!confirm("पूरी चैट हिस्ट्री और मेमोरी साफ़ करनी है?")) return;
       requestGen++;
       if (activeAbort) activeAbort.abort("clear");
@@ -616,12 +628,12 @@
       setBusy(false);
       messages = [{ who: "bot", system: true, text: "चैट और मेमोरी साफ़ हो गई है बॉस।" }];
       saveChat(); renderChat();
-      $("status").textContent = "तैयार हूँ बॉस";
+      el("status").textContent = "तैयार हूँ बॉस";
     };
 
     function setBusy(busy) {
       isBusy = busy;
-      const btn = $("sendBtn");
+      const btn = el("sendBtn");
       btn.textContent = busy ? "⏹ रोकें" : "भेजें";
       btn.classList.toggle("stop", busy);
     }
@@ -640,7 +652,7 @@
         try {
           const j = JSON.parse(text);
           if (typeof j.detail === "string") return j.detail;
-          if (Array.isArray(j.detail) && j.detail[0]?.msg) return j.detail[0].msg;
+          if (Array.isArray(j.detail) && j.detail[0] && j.detail[0].msg) return j.detail[0].msg;
           if (typeof j.message === "string") return j.message;
         } catch (_) {}
         if (text && text.length < 220) return text;
@@ -653,14 +665,14 @@
     async function callServer(endpoint, payload, statusMsg) {
       const base = normalizeServerUrl(cfg.colabUrl);
       if (!base) throw new Error("पहले ऊपर ⚙ सेटिंग्स में अपना Server लिंक डालें।");
-      $("status").textContent = statusMsg;
+      el("status").textContent = statusMsg;
       const controller = new AbortController();
       activeAbort = controller;
       const timer = setTimeout(() => controller.abort("timeout"), 75000);
       try {
-        const res = await fetch(`${base}${endpoint}`, { method: "POST", headers: serverHeaders(), body: JSON.stringify(payload), signal: controller.signal });
+        const res = await fetch(base + endpoint, { method: "POST", headers: serverHeaders(), body: JSON.stringify(payload), signal: controller.signal });
         if (res.status === 401) throw new Error("Server Secret Password गलत है।");
-        if (!res.ok) throw new Error(await readErrorDetail(res, `सर्वर एरर (${res.status})`));
+        if (!res.ok) throw new Error(await readErrorDetail(res, "सर्वर एरर (" + res.status + ")"));
         const rawText = await res.text();
         try { return JSON.parse(rawText); }
         catch (_) { throw new Error("सर्वर से गलत (non-JSON) जवाब आया।"); }
@@ -670,11 +682,10 @@
       }
     }
 
-    // ===== फिक्स #2 और #3: सेफ ``` बफर + Markdown रेंडर के बाद ऑटो-स्क्रॉल =====
     async function streamChat(prompt, history) {
       const base = normalizeServerUrl(cfg.colabUrl);
       if (!base) throw new Error("पहले ऊपर ⚙ सेटिंग्स में अपना Server लिंक डालें।");
-      $("status").textContent = "MYRA लाइव जवाब लिख रही है...";
+      el("status").textContent = "MYRA लाइव जवाब लिख रही है...";
       const controller = new AbortController();
       activeAbort = controller;
       let timer = setTimeout(() => controller.abort("timeout"), 60000);
@@ -686,7 +697,7 @@
       let inCodeFence = false;
       let warningChecked = false;
       let isWarningReply = false;
-      const box = $("chat");
+      const box = el("chat");
 
       function feedLiveSpeech(delta) {
         if (cfg.mute || isWarningReply) return;
@@ -722,9 +733,9 @@
       }
 
       try {
-        const res = await fetch(`${base}/chat-stream`, { method: "POST", headers: serverHeaders(), body: JSON.stringify({ prompt, history }), signal: controller.signal });
+        const res = await fetch(base + "/chat-stream", { method: "POST", headers: serverHeaders(), body: JSON.stringify({ prompt, history }), signal: controller.signal });
         if (res.status === 401) throw new Error("Server Secret Password गलत है।");
-        if (!res.ok || !res.body) throw new Error(await readErrorDetail(res, `स्ट्रीमिंग एरर (${res.status})`));
+        if (!res.ok || !res.body) throw new Error(await readErrorDetail(res, "स्ट्रीमिंग एरर (" + res.status + ")"));
 
         bubble = addMsg("", "bot");
         const reader = res.body.getReader();
@@ -812,39 +823,39 @@
     async function parseGhJson(res) {
       const raw = await res.text();
       try { return JSON.parse(raw); }
-      catch (_) { throw new Error(`GitHub से अमान्य जवाब मिला (${res.status})`); }
+      catch (_) { throw new Error("GitHub से अमान्य जवाब मिला (" + res.status + ")"); }
     }
 
     function getLiveGhCfg(useModal = false) {
       if (!useModal) return { token: cfg.ghToken, owner: cfg.ghOwner, repo: cfg.ghRepo, branch: cfg.ghBranch };
       return {
-        token: $("ghToken").value.trim(),
-        owner: cleanSlug($("ghOwner").value, cfg.ghOwner || "ramkhima051-png"),
-        repo: cleanSlug($("ghRepo").value, cfg.ghRepo || "myra-"),
-        branch: cleanBranch($("ghBranch").value, cfg.ghBranch || "main"),
+        token: el("ghToken").value.trim(),
+        owner: cleanSlug(el("ghOwner").value, cfg.ghOwner || "ramkhima051-png"),
+        repo: cleanSlug(el("ghRepo").value, cfg.ghRepo || "myra-"),
+        branch: cleanBranch(el("ghBranch").value, cfg.ghBranch || "main"),
       };
     }
     function encodeGhPath(path) {
       return path.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/");
     }
-    function ghHeaders(g) { const h = { "Accept": "application/vnd.github+json" }; if (g.token) h["Authorization"] = `Bearer ${g.token}`; return h; }
+    function ghHeaders(g) { const h = { "Accept": "application/vnd.github+json" }; if (g.token) h["Authorization"] = "Bearer " + g.token; return h; }
 
     async function ghListFiles(useModal = false, trackActive = false) {
       const g = getLiveGhCfg(useModal);
-      const url = `https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/contents?ref=${encodeURIComponent(g.branch)}`;
+      const url = "https://api.github.com/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(g.repo) + "/contents?ref=" + encodeURIComponent(g.branch);
       const res = await ghFetch(url, { headers: ghHeaders(g) }, trackActive);
-      if (!res.ok) throw new Error(await readErrorDetail(res, `GitHub एरर (${res.status})`));
+      if (!res.ok) throw new Error(await readErrorDetail(res, "GitHub एरर (" + res.status + ")"));
       const data = await parseGhJson(res);
       if (!Array.isArray(data)) throw new Error("रिपॉजिटरी लिस्ट नहीं मिली।");
-      return data.map(item => `${item.type === "dir" ? "📁" : "📄"} ${item.name}`).join("\n");
+      return data.map(item => (item.type === "dir" ? "📁 " : "📄 ") + item.name).join("\n");
     }
     async function ghReadFile(path, useModal = false, trackActive = false) {
       const g = getLiveGhCfg(useModal);
-      const url = `https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/contents/${encodeGhPath(path)}?ref=${encodeURIComponent(g.branch)}`;
+      const url = "https://api.github.com/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(g.repo) + "/contents/" + encodeGhPath(path) + "?ref=" + encodeURIComponent(g.branch);
       const res = await ghFetch(url, { headers: ghHeaders(g) }, trackActive);
       if (res.status === 404) { const e = new Error("फ़ाइल नहीं मिली (404)"); e.status = 404; throw e; }
       if (!res.ok) {
-        const msg = await readErrorDetail(res, `GitHub एरर (${res.status})`);
+        const msg = await readErrorDetail(res, "GitHub एरर (" + res.status + ")");
         const e = new Error(msg); e.status = res.status; throw e;
       }
       const data = await parseGhJson(res);
@@ -859,13 +870,15 @@
       let sha = undefined;
       try { sha = (await ghReadFile(path, useModal)).sha; }
       catch (e) { if (e.status !== 404) throw e; }
-      const url = `https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/contents/${encodeGhPath(path)}`;
+      const url = "https://api.github.com/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(g.repo) + "/contents/" + encodeGhPath(path);
+      const bodyObj = { message: commitMsg || ("Update " + path + " via MYRA AI v4.8"), content: toBase64Utf8(content), branch: g.branch };
+      if (sha) bodyObj.sha = sha;
       const res = await ghFetch(url, {
         method: "PUT",
         headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(g)),
-        body: JSON.stringify({ message: commitMsg || `Update ${path} via MYRA AI v4.8`, content: toBase64Utf8(content), branch: g.branch, ...(sha ? { sha } : {}) })
+        body: JSON.stringify(bodyObj)
       });
-      if (!res.ok) throw new Error(await readErrorDetail(res, `Commit फेल (${res.status})`));
+      if (!res.ok) throw new Error(await readErrorDetail(res, "Commit फेल (" + res.status + ")"));
       return true;
     }
 
@@ -878,7 +891,7 @@
       }
       const low = text.toLowerCase();
 
-      if (activeMode === "fix" && !$("fixFilePath").value.trim()) {
+      if (activeMode === "fix" && !el("fixFilePath").value.trim()) {
         addMsg("एरर: ऊपर बॉक्स में GitHub फाइल का नाम लिखें (उदा. index.html या server.py)।", "bot", { system: true });
         return;
       }
@@ -895,7 +908,7 @@
         return;
       }
 
-      if (opts.clearInput) $("cmdInput").value = "";
+      if (opts.clearInput) el("cmdInput").value = "";
 
       const recentHistory = messages
         .filter(m => !m.system && m.text && !m.text.startsWith("एरर:") && !m.text.startsWith("⚠️"))
@@ -907,16 +920,16 @@
       setBusy(true);
       try {
         if (activeMode === "fix") {
-          const targetPath = $("fixFilePath").value.trim();
-          $("status").textContent = `${targetPath} GitHub से पढ़ रही हूँ...`;
+          const targetPath = el("fixFilePath").value.trim();
+          el("status").textContent = targetPath + " GitHub से पढ़ रही हूँ...";
           const fileObj = await ghReadFile(targetPath, false, true);
           if (fileObj.content.length > 29500) {
-            throw new Error(`${targetPath} बहुत बड़ी है (${fileObj.content.length} अक्षर)। ऑटो-फिक्स की सीमा 29,500 अक्षर है।`);
+            throw new Error(targetPath + " बहुत बड़ी है (" + fileObj.content.length + " अक्षर)। ऑटो-फिक्स की सीमा 29,500 अक्षर है।");
           }
-          const data = await callServer("/fix-code", { filename: targetPath, code: fileObj.content, instruction: text }, `AI ${targetPath} को ठीक कर रहा है...`);
+          const data = await callServer("/fix-code", { filename: targetPath, code: fileObj.content, instruction: text }, "AI " + targetPath + " को ठीक कर रहा है...");
           const fixed = (data.fixed_code || "").trim();
           if (!fixed) throw new Error("AI से कोई अपडेटेड कोड नहीं मिला। कृपया दोबारा कोशिश करें।");
-          addMsg(`🔧 ${targetPath} का सुधरा हुआ कोड तैयार है — नीचे बटन से GitHub पर अपडेट करें:`, "bot", { code: fixed, targetPath });
+          addMsg("🔧 " + targetPath + " का सुधरा हुआ कोड तैयार है — नीचे बटन से GitHub पर अपडेट करें:", "bot", { code: fixed, targetPath });
           speak("फाइल का सुधरा हुआ कोड तैयार है बॉस।");
           return;
         }
@@ -930,7 +943,9 @@
             speak("एचटीएमएल कोड तैयार है बॉस, लाइव प्रीव्यू देखें।");
           } else {
             const tries = data.history ? data.history.length : 1;
-            const head = data.status === "success" ? `✅ Python कोड सफल रहा (${tries} कोशिश में)\n\nआउटपुट:\n${data.output || "(कोई प्रिंट आउटपुट नहीं)"}` : `❌ ${tries} कोशिश के बाद भी एरर:\n${data.error || "अज्ञात एरर"}`;
+            const head = data.status === "success"
+              ? ("✅ Python कोड सफल रहा (" + tries + " कोशिश में)\n\nआउटपुट:\n" + (data.output || "(कोई प्रिंट आउटपुट नहीं)"))
+              : ("❌ " + tries + " कोशिश के बाद भी एरर:\n" + (data.error || "अज्ञात एरर"));
             addMsg(head, "bot", { code: finalCode, lang: "python" });
             speak(data.status === "success" ? "कोड सफलतापूर्वक रन हो गया है बॉस।" : "कोड में अभी एरर है बॉस।");
           }
@@ -951,20 +966,20 @@
         else if (/^(तारीख|डेट|date|आज की तारीख)$/i.test(low)) { reply = "आज की तारीख है " + new Date().toLocaleDateString("hi-IN"); }
         else if (low.startsWith("नोट लिखो") || low.startsWith("note ")) {
           const clean = text.replace(/^(नोट लिखो|note)/i, "").replace(/^[:\-\s]+/, "").trim();
-          if (clean) { notes.push(clean); saveNotes(); reply = `नोट सेव कर दिया बॉस: ${clean}`; }
+          if (clean) { notes.push(clean); saveNotes(); reply = "नोट सेव कर दिया बॉस: " + clean; }
           else reply = "नोट के आगे लिखें कि क्या सेव करना है।";
         }
-        else if (low === "repo files" || low === "रिपो फाइल") { $("status").textContent = "GitHub रिपो देख रही हूँ..."; reply = `(${cfg.ghOwner}/${cfg.ghRepo}) फाइलें:\n` + (await ghListFiles(false, true)); }
+        else if (low === "repo files" || low === "रिपो फाइल") { el("status").textContent = "GitHub रिपो देख रही हूँ..."; reply = "(" + cfg.ghOwner + "/" + cfg.ghRepo + ") फाइलें:\n" + (await ghListFiles(false, true)); }
         else if (low.startsWith("read file ")) {
           const filePath = text.slice(10).trim();
           const f = await ghReadFile(filePath, false, true);
           const truncated = f.content.length > 2500;
-          addMsg(`📄 ${filePath}${truncated ? " (सिर्फ प्रीव्यू — एडिट के लिए ⚙ सेटिंग्स एडिटर इस्तेमाल करें)" : ""}:`, "bot", { code: f.content.slice(0, 2500), readOnly: true, system: true });
+          addMsg("📄 " + filePath + (truncated ? " (सिर्फ प्रीव्यू — एडिट के लिए ⚙ सेटिंग्स एडिटर इस्तेमाल करें)" : "") + ":", "bot", { code: f.content.slice(0, 2500), readOnly: true, system: true });
           return;
         }
-        else if (/^(स्टेटस|status|system status)$/i.test(low)) { reply = `ऑनलाइन हूँ बॉस। ${notes.length} नोट्स सेव हैं। Server: ${cfg.colabUrl ? "जुड़ा है" : "नहीं जुड़ा"}, GitHub: ${cfg.ghToken ? "जुड़ा है" : "नहीं जुड़ा"}।`; }
+        else if (/^(स्टेटस|status|system status)$/i.test(low)) { reply = "ऑनलाइन हूँ बॉस। " + notes.length + " नोट्स सेव हैं। Server: " + (cfg.colabUrl ? "जुड़ा है" : "नहीं जुड़ा") + ", GitHub: " + (cfg.ghToken ? "जुड़ा है" : "नहीं जुड़ा") + "।"; }
         else if (normalizeServerUrl(cfg.colabUrl)) { await streamChat(text, recentHistory); return; }
-        else { reply = `मैंने सुना: "${text}"। लाइव चैट के लिए ऊपर ⚙ सेटिंग्स में अपना Server लिंक डालें।`; }
+        else { reply = 'मैंने सुना: "' + text + '"। लाइव चैट के लिए ऊपर ⚙ सेटिंग्स में अपना Server लिंक डालें।'; }
 
         addMsg(reply, "bot", { system: true }); speak(reply);
       } catch (err) {
@@ -973,43 +988,43 @@
       } finally {
         if (myGen === requestGen) {
           setBusy(false);
-          $("status").textContent = "तैयार हूँ बॉस";
+          el("status").textContent = "तैयार हूँ बॉस";
         }
       }
     }
 
-    $("sendBtn").onclick = () => {
+    el("sendBtn").onclick = () => {
       if (isBusy) {
         if (activeAbort) activeAbort.abort("user");
         stopSpeaking();
         return;
       }
       unlockVoice();
-      handleCommand($("cmdInput").value, { clearInput: true });
+      handleCommand(el("cmdInput").value, { clearInput: true });
     };
-    $("cmdInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !isBusy) $("sendBtn").click(); });
+    el("cmdInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !isBusy) el("sendBtn").click(); });
 
-    function closeSettings() { $("settingsModal").classList.remove("open"); }
-    $("settingsBtn").onclick = () => {
-      $("colabUrl").value = cfg.colabUrl; $("colabSecret").value = cfg.colabSecret;
-      $("muteToggle").checked = !!cfg.mute; $("speechRate").value = clampRate(cfg.rate);
-      $("ghToken").value = cfg.ghToken; $("ghOwner").value = cfg.ghOwner; $("ghRepo").value = cfg.ghRepo; $("ghBranch").value = cfg.ghBranch;
-      $("ghListOut").style.display = "none";
-      $("settingsModal").classList.add("open");
+    function closeSettings() { el("settingsModal").classList.remove("open"); }
+    el("settingsBtn").onclick = () => {
+      el("colabUrl").value = cfg.colabUrl; el("colabSecret").value = cfg.colabSecret;
+      el("muteToggle").checked = !!cfg.mute; el("speechRate").value = clampRate(cfg.rate);
+      el("ghToken").value = cfg.ghToken; el("ghOwner").value = cfg.ghOwner; el("ghRepo").value = cfg.ghRepo; el("ghBranch").value = cfg.ghBranch;
+      el("ghListOut").style.display = "none";
+      el("settingsModal").classList.add("open");
     };
-    $("closeSettingsBtn").onclick = closeSettings;
-    $("settingsModal").addEventListener("click", (e) => { if (e.target === $("settingsModal")) closeSettings(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("settingsModal").classList.contains("open")) closeSettings(); });
+    el("closeSettingsBtn").onclick = closeSettings;
+    el("settingsModal").addEventListener("click", (e) => { if (e.target === el("settingsModal")) closeSettings(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && el("settingsModal").classList.contains("open")) closeSettings(); });
 
-    $("saveSettingsBtn").onclick = () => {
-      cfg.colabUrl = normalizeServerUrl($("colabUrl").value);
-      cfg.colabSecret = $("colabSecret").value.trim();
-      cfg.mute = $("muteToggle").checked;
-      cfg.rate = clampRate($("speechRate").value);
-      cfg.ghToken = $("ghToken").value.trim();
-      cfg.ghOwner = cleanSlug($("ghOwner").value, "ramkhima051-png");
-      cfg.ghRepo = cleanSlug($("ghRepo").value, "myra-");
-      cfg.ghBranch = cleanBranch($("ghBranch").value, "main");
+    el("saveSettingsBtn").onclick = () => {
+      cfg.colabUrl = normalizeServerUrl(el("colabUrl").value);
+      cfg.colabSecret = el("colabSecret").value.trim();
+      cfg.mute = el("muteToggle").checked;
+      cfg.rate = clampRate(el("speechRate").value);
+      cfg.ghToken = el("ghToken").value.trim();
+      cfg.ghOwner = cleanSlug(el("ghOwner").value, "ramkhima051-png");
+      cfg.ghRepo = cleanSlug(el("ghRepo").value, "myra-");
+      cfg.ghBranch = cleanBranch(el("ghBranch").value, "main");
       if (cfg.mute) stopSpeaking();
       saveCfg(); closeSettings();
       addMsg("सेटिंग्स सेव हो गई हैं बॉस!", "bot", { system: true });
@@ -1021,22 +1036,22 @@
       try { await fn(); } catch (e) { alert(formatErr(e)); }
       finally { btn.disabled = false; }
     }
-    $("ghListBtn").onclick = () => withBtnLock($("ghListBtn"), async () => {
-      const out = $("ghListOut");
+    el("ghListBtn").onclick = () => withBtnLock(el("ghListBtn"), async () => {
+      const out = el("ghListOut");
       out.textContent = await ghListFiles(true);
       out.style.display = "block";
     });
-    $("ghLoadFileBtn").onclick = () => withBtnLock($("ghLoadFileBtn"), async () => {
-      const p = $("ghFilePath").value.trim();
+    el("ghLoadFileBtn").onclick = () => withBtnLock(el("ghLoadFileBtn"), async () => {
+      const p = el("ghFilePath").value.trim();
       if (!p) return alert("पहले फाइल का नाम लिखें।");
-      $("ghFileContent").value = (await ghReadFile(p, true)).content;
+      el("ghFileContent").value = (await ghReadFile(p, true)).content;
     });
-    $("ghSaveFileBtn").onclick = () => withBtnLock($("ghSaveFileBtn"), async () => {
-      const p = $("ghFilePath").value.trim();
+    el("ghSaveFileBtn").onclick = () => withBtnLock(el("ghSaveFileBtn"), async () => {
+      const p = el("ghFilePath").value.trim();
       if (!p) return alert("पहले फाइल का नाम लिखें।");
-      if (!confirm(`क्या आप "${p}" को GitHub पर Commit करना चाहते हैं?`)) return;
-      await ghWriteFile(p, $("ghFileContent").value, `Update ${p} from MYRA AI v4.8`, true);
-      alert(`${p} सफलतापूर्वक सेव हो गई!`);
+      if (!confirm('क्या आप "' + p + '" को GitHub पर Commit करना चाहते हैं?')) return;
+      await ghWriteFile(p, el("ghFileContent").value, "Update " + p + " from MYRA AI v4.8", true);
+      alert(p + " सफलतापूर्वक सेव हो गई!");
     });
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1046,16 +1061,16 @@
       if (activeRec) { try { activeRec.stop(); } catch (_) {} return; }
       stopSpeaking();
       unlockVoice();
-      if (!SpeechRec) { $("status").textContent = "वॉइस इनपुट के लिए Chrome इस्तेमाल करें।"; return; }
+      if (!SpeechRec) { el("status").textContent = "वॉइस इनपुट के लिए Chrome इस्तेमाल करें।"; return; }
       const rec = new SpeechRec();
       activeRec = rec;
       let hadErr = false;
       rec.lang = "hi-IN"; rec.interimResults = false;
-      $("orb").classList.add("listening"); $("status").textContent = "सुन रही हूँ बॉस... (रोकने के लिए फिर टैप करें)";
+      el("orb").classList.add("listening"); el("status").textContent = "सुन रही हूँ बॉस... (रोकने के लिए फिर टैप करें)";
       rec.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
         activeRec = null;
-        $("orb").classList.remove("listening");
+        el("orb").classList.remove("listening");
         handleCommand(transcript);
       };
       rec.onerror = (e) => {
@@ -1068,17 +1083,17 @@
           "audio-capture": "माइक उपलब्ध नहीं है या किसी और ऐप में चल रहा है।",
           "aborted": "माइक बंद कर दिया गया।"
         };
-        $("status").textContent = map[e.error] || `माइक एरर (${e.error}) — फिर से टैप करें।`;
+        el("status").textContent = map[e.error] || ("माइक एरर (" + e.error + ") — फिर से टैप करें।");
       };
       rec.onend = () => {
         activeRec = null;
-        $("orb").classList.remove("listening");
-        if (!isBusy && !hadErr) $("status").textContent = "तैयार हूँ बॉस";
+        el("orb").classList.remove("listening");
+        if (!isBusy && !hadErr) el("status").textContent = "तैयार हूँ बॉस";
       };
-      try { rec.start(); } catch (_) { activeRec = null; $("orb").classList.remove("listening"); }
+      try { rec.start(); } catch (_) { activeRec = null; el("orb").classList.remove("listening"); }
     }
-    $("micBtn").onclick = startListening;
-    $("orb").onclick = startListening;
+    el("micBtn").onclick = startListening;
+    el("orb").onclick = startListening;
 
     setDanger(!!cfg.danger, false);
     updateBadges(); updateVoiceBtn(); renderChat(); renderNotes();
