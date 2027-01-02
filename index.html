@@ -3,33 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MYRA AI • CORE v4.5</title>
+  <title>MYRA AI • CORE v4.8</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#00f0ff" />
   <style>
     :root { --bg: #050a14; --panel: rgba(10, 22, 40, 0.88); --accent: #00f0ff; --accent-glow: rgba(0, 240, 255, 0.35); --text: #e6f7ff; --muted: #7aa3bd; --border: rgba(0, 240, 255, 0.25); --danger-text: #ff6b81; }
     body.danger { --bg: #120408; --panel: rgba(38, 8, 16, 0.9); --accent: #ff2a4b; --accent-glow: rgba(255, 42, 75, 0.45); --text: #ffe9ec; --muted: #c98692; --border: rgba(255, 42, 75, 0.35); }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: radial-gradient(circle at top, #0a1b33 0%, var(--bg) 60%); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; padding: 12px; transition: background 0.35s ease, color 0.35s ease; }
+    body { background: radial-gradient(circle at top, #0a1b33 0%, var(--bg) 60%); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; padding: 12px; transition: background 0.35s ease, color 0.35s ease; }
     body.danger { background: radial-gradient(circle at top, #3a0915 0%, var(--bg) 60%); }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; backdrop-filter: blur(8px); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; backdrop-filter: blur(8px); }
     .brand { font-weight: 700; letter-spacing: 0.7px; color: var(--accent); font-size: 0.92rem; }
     .meta { font-size: 0.7rem; color: var(--muted); }
     .top-actions { display: flex; gap: 5px; align-items: center; }
     .chip-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 5px 8px; border-radius: 16px; font-size: 0.7rem; font-weight: 600; cursor: pointer; }
-    .orb-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0 4px; }
-    .orb { width: 112px; height: 112px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 28px var(--accent-glow), inset 0 0 20px var(--accent-glow); border: 2px solid var(--accent); animation: pulse 2.8s infinite ease-in-out; cursor: pointer; }
+    .orb-wrap { display: flex; flex-direction: column; align-items: center; padding: 6px 0 4px; }
+    .orb { width: 104px; height: 104px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 28px var(--accent-glow), inset 0 0 20px var(--accent-glow); border: 2px solid var(--accent); animation: pulse 2.8s infinite ease-in-out; cursor: pointer; }
     .orb::before, .orb::after { content: ""; position: absolute; border-radius: 50%; border: 2px dashed var(--accent); opacity: 0.6; }
-    .orb::before { width: 132px; height: 132px; animation: spin 12s linear infinite; }
-    .orb::after { width: 84px; height: 84px; border-style: solid; border-color: var(--accent) transparent var(--accent) transparent; animation: spinReverse 6s linear infinite; }
+    .orb::before { width: 124px; height: 124px; animation: spin 12s linear infinite; }
+    .orb::after { width: 78px; height: 78px; border-style: solid; border-color: var(--accent) transparent var(--accent) transparent; animation: spinReverse 6s linear infinite; }
     .orb.listening { animation: pulseFast 0.7s infinite ease-in-out; }
     .orb-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 2px; color: var(--accent); }
-    .status-text { margin-top: 13px; font-size: 0.8rem; color: var(--muted); text-align: center; min-height: 18px; }
+    .status-text { margin-top: 12px; font-size: 0.8rem; color: var(--muted); text-align: center; min-height: 18px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes spinReverse { to { transform: rotate(-360deg); } }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
     @keyframes pulseFast { 0%, 100% { transform: scale(1); box-shadow: 0 0 22px var(--accent-glow); } 50% { transform: scale(1.09); box-shadow: 0 0 46px var(--accent-glow); } }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 8px 0; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 8px; font-size: 0.71rem; }
     .card b { color: var(--accent); display: block; margin-bottom: 2px; font-size: 0.75rem; }
     .mode-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
@@ -38,22 +38,23 @@
     .fix-bar { display: none; gap: 6px; margin-bottom: 8px; }
     .fix-bar.show { display: flex; }
     .chat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.75rem; color: var(--muted); }
-    .chat-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 10px; height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .msg { padding: 8px 10px; border-radius: 10px; font-size: 0.82rem; line-height: 1.42; max-width: 95%; white-space: pre-wrap; word-break: break-word; }
+    .chat-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 10px; flex: 1 1 260px; min-height: 200px; max-height: 55dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 8px 10px; border-radius: 10px; font-size: 0.82rem; line-height: 1.45; max-width: 95%; white-space: pre-wrap; word-break: break-word; }
     .msg.user { align-self: flex-end; background: rgba(255, 255, 255, 0.09); }
     .msg.bot { align-self: flex-start; border-left: 3px solid var(--accent); background: rgba(0, 0, 0, 0.32); }
-    .code-block { margin-top: 6px; background: #03070f; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-family: monospace; font-size: 0.73rem; overflow-x: auto; color: #a8ffdb; }
+    .inline-code { background: rgba(0, 240, 255, 0.12); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; font-family: monospace; font-size: 0.76rem; color: #a8ffdb; }
+    .code-block { margin-top: 6px; background: #03070f; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-family: monospace; font-size: 0.73rem; overflow-x: auto; color: #a8ffdb; white-space: pre; }
     .code-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .copy-mini { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; cursor: pointer; }
     .copy-mini:disabled, .btn:disabled, .btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
     .preview-frame { width: 100%; height: 220px; border: 1px solid var(--accent); border-radius: 8px; background: #ffffff; margin-top: 8px; }
-    .controls { display: flex; gap: 6px; margin-bottom: 12px; }
+    .controls { display: flex; gap: 6px; margin-bottom: 12px; position: sticky; bottom: 0; background: var(--bg); padding: 4px 0; z-index: 5; }
     input, select, textarea { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 10px; font-size: 0.85rem; outline: none; }
     #cmdInput { flex: 1; min-width: 0; }
     .btn { background: var(--accent); color: #040910; border: none; padding: 0 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.84rem; }
     .btn.stop { background: #ff4757; color: #ffffff; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 8px; font-size: 0.74rem; cursor: pointer; }
-    .notes { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.78rem; margin-bottom: 12px; }
+    .notes { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.78rem; margin-bottom: 8px; }
     .notes-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .notes h4 { color: var(--accent); font-size: 0.8rem; }
     .note-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
@@ -68,13 +69,14 @@
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: var(--muted); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     .modal textarea { width: 100%; min-height: 90px; font-family: monospace; font-size: 0.76rem; }
+    .gh-list-out { display: none; background: #03070f; border: 1px solid var(--border); border-radius: 8px; padding: 7px; font-family: monospace; font-size: 0.72rem; color: #a8ffdb; max-height: 110px; overflow-y: auto; white-space: pre-wrap; }
     .warn { font-size: 0.71rem; color: #ffd166; line-height: 1.35; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div>
-      <div class="brand">MYRA AI • CORE v4.5</div>
+      <div class="brand">MYRA AI • CORE v4.8</div>
       <div class="meta"><span id="clock">--:--:--</span> • <span id="battery">बैटरी: --%</span></div>
     </div>
     <div class="top-actions">
@@ -109,7 +111,7 @@
   <div class="chat-box" id="chat"></div>
   <div class="controls">
     <button class="btn" id="micBtn" aria-label="बोलें">🎤</button>
-    <input type="text" id="cmdInput" placeholder="बातचीत करें (लाइव स्ट्रीमिंग + मेमोरी)..." />
+    <input type="text" id="cmdInput" maxlength="8000" placeholder="बातचीत करें (लाइव स्ट्रीमिंग + मेमोरी)..." />
     <button class="btn" id="sendBtn">भेजें</button>
   </div>
   <div class="notes">
@@ -124,11 +126,11 @@
   <div class="modal-bg" id="settingsModal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3>⚙ MYRA v4.5 सेटिंग्स</h3>
+        <h3>⚙ MYRA v4.8 सेटिंग्स</h3>
         <button class="btn-outline" id="closeSettingsBtn">बंद करें</button>
       </div>
       <div class="warn">आपका Server लिंक, पासवर्ड और GitHub Token सिर्फ आपके फोन के ब्राउज़र में सेव रहते हैं।</div>
-      <div class="field"><label>AI Server URL (Render / Colab)</label><input type="url" id="colabUrl" placeholder="https://myra-7c6q.onrender.com" /></div>
+      <div class="field"><label>AI Server URL (Render / Colab)</label><input type="url" id="colabUrl" placeholder="[https://myra-7c6q.onrender.com](https://myra-7c6q.onrender.com)" /></div>
       <div class="field"><label>Server Secret Password (MYRA_SECRET)</label><input type="password" id="colabSecret" placeholder="आपका गुप्त पासवर्ड" /></div>
       <div class="field">
         <label>आवाज़ की सेटिंग</label>
@@ -142,11 +144,12 @@
       <div class="row">
         <div class="field" style="flex:1;"><label>Owner</label><input type="text" id="ghOwner" placeholder="ramkhima051-png" /></div>
         <div class="field" style="flex:1;"><label>Repository</label><input type="text" id="ghRepo" placeholder="myra-" /></div>
-        <div class="field" style="width:76px;"><label>Branch</label><input type="text" id="ghBranch" placeholder="main" /></div>
+        <div class="field" style="width:92px;"><label>Branch</label><input type="text" id="ghBranch" placeholder="main" /></div>
       </div>
       <div class="field">
         <label>GitHub फाइल एडिटर</label>
         <div class="row"><input type="text" id="ghFilePath" placeholder="उदा. README.md या server.py" style="flex:1;" /><button class="btn-outline" id="ghLoadFileBtn">पढ़ें</button></div>
+        <pre class="gh-list-out" id="ghListOut"></pre>
         <textarea id="ghFileContent" placeholder="फ़ाइल का कोड यहाँ दिखेगा..."></textarea>
         <div class="row"><button class="btn-outline" id="ghListBtn">फ़ाइल लिस्ट</button><button class="btn" id="ghSaveFileBtn" style="padding:7px 12px;">GitHub पर Commit</button></div>
       </div>
@@ -170,16 +173,41 @@
       catch (_) { return false; }
     }
 
+    function cleanSlug(val, fallback) {
+      const s = String(val || "").trim().replace(/[^a-zA-Z0-9._-]/g, "");
+      return s || fallback;
+    }
+    function cleanBranch(val, fallback) {
+      const s = String(val || "").trim()
+        .replace(/[^a-zA-Z0-9._/-]/g, "")
+        .replace(/\/+/g, "/")
+        .replace(/\.\.+/g, "")
+        .replace(/^\/+|\/+$/g, "");
+      return s || fallback;
+    }
+
     const DEFAULT_CFG = { colabUrl: "", colabSecret: "", mute: false, rate: 1.0, danger: false, ghToken: "", ghOwner: "ramkhima051-png", ghRepo: "myra-", ghBranch: "main" };
-    let cfg = Object.assign({}, DEFAULT_CFG, safeGetJSON("myra_cfg_v4", {}));
-    let notes = Array.isArray(safeGetJSON("myra_notes", [])) ? safeGetJSON("myra_notes", []) : [];
-    let messages = Array.isArray(safeGetJSON("myra_chat_v4", [])) ? safeGetJSON("myra_chat_v4", []) : [];
+    const rawCfg = safeGetJSON("myra_cfg_v4", {});
+    let cfg = Object.assign({}, DEFAULT_CFG, Array.isArray(rawCfg) ? {} : rawCfg);
+    cfg.ghOwner = cleanSlug(cfg.ghOwner, "ramkhima051-png");
+    cfg.ghRepo = cleanSlug(cfg.ghRepo, "myra-");
+    cfg.ghBranch = cleanBranch(cfg.ghBranch, "main");
+
+    const rawNotes = safeGetJSON("myra_notes", []);
+    let notes = Array.isArray(rawNotes) ? rawNotes.filter(n => typeof n === "string" && n.trim()) : [];
+
+    const rawMsgs = safeGetJSON("myra_chat_v4", []);
+    let messages = Array.isArray(rawMsgs)
+      ? rawMsgs.filter(m => m && typeof m === "object" && typeof m.text === "string" && (m.who === "user" || m.who === "bot"))
+      : [];
+
     let activeMode = "chat";
     let activeAbort = null;
     let isBusy = false;
+    let requestGen = 0;
 
     if (!messages.length) {
-      messages.push({ who: "bot", system: true, text: "नमस्ते बॉस! MYRA v4.5 तैयार है। 💬 चैट, 💻 कोड, 🌐 सर्च और 🔧 GitHub फिक्स सब यहीं मिलेगा।" });
+      messages.push({ who: "bot", system: true, text: "नमस्ते बॉस! MYRA v4.8 तैयार है। 💬 चैट, 💻 कोड, 🌐 सर्च और 🔧 GitHub फिक्स सब यहीं मिलेगा।" });
     }
 
     function toBase64Utf8(str) {
@@ -211,11 +239,16 @@
 
     function saveCfg() { safeSetJSON("myra_cfg_v4", cfg); updateBadges(); updateVoiceBtn(); }
     function saveNotes() { safeSetJSON("myra_notes", notes); renderNotes(); }
+
     function saveChat() {
       if (messages.length > 80) messages = messages.slice(-80);
       if (!safeSetJSON("myra_chat_v4", messages)) {
-        messages = messages.slice(-25).map(m => ({ who: m.who, text: (m.text || "").slice(0, 1500), system: !!m.system }));
-        safeSetJSON("myra_chat_v4", messages);
+        const compact = messages.slice(-25).map(m => ({
+          who: m.who,
+          text: (m.text || "").slice(0, 1500),
+          system: !!m.system
+        }));
+        safeSetJSON("myra_chat_v4", compact);
       }
       $("msgCount").textContent = messages.length;
     }
@@ -265,58 +298,114 @@
       };
     });
 
+    function appendCodeBlock(parent, code, opts = {}) {
+      const pre = document.createElement("pre");
+      pre.className = "code-block";
+      pre.textContent = code;
+      parent.appendChild(pre);
+
+      const actions = document.createElement("div");
+      actions.className = "code-actions";
+
+      const cp = document.createElement("button");
+      cp.className = "copy-mini";
+      cp.textContent = "कॉपी";
+      cp.onclick = async () => {
+        const ok = await copyTextSafe(code);
+        cp.textContent = ok ? "कॉपी ✓" : "कॉपी फेल";
+        setTimeout(() => cp.textContent = "कॉपी", 1500);
+      };
+      actions.appendChild(cp);
+
+      const lang = (opts.lang || "").toLowerCase();
+      const isHtml = lang === "html" || (!lang && /<!doctype html|<html|<body|<script/i.test(code));
+      if (isHtml) {
+        const runHtml = document.createElement("button");
+        runHtml.className = "copy-mini";
+        runHtml.textContent = "▶ लाइव प्रीव्यू";
+        runHtml.onclick = () => {
+          let existing = actions.nextElementSibling && actions.nextElementSibling.classList.contains("preview-frame")
+            ? actions.nextElementSibling : null;
+          if (existing) { existing.remove(); return; }
+          const iframe = document.createElement("iframe");
+          iframe.className = "preview-frame";
+          iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-modals");
+          iframe.srcdoc = code;
+          actions.insertAdjacentElement("afterend", iframe);
+        };
+        actions.appendChild(runHtml);
+      }
+
+      if (!opts.readOnly) {
+        const saveGh = document.createElement("button");
+        saveGh.className = "copy-mini";
+        const origLabel = opts.targetPath ? `GitHub पर अपडेट (${opts.targetPath})` : "GitHub पर सेव"; saveGh.textContent = origLabel; saveGh.onclick = async () => { if (saveGh.disabled) return; const defName = opts.targetPath \vert{}\vert{} (isHtml ? "preview.html" : (lang === "js" \vert{}\vert{} lang === "javascript" ? "script.js" : "scripts/myra_code.py")); const path = prompt("GitHub फाइल का नाम:", defName); if (!path \vert{}\vert{} !path.trim()) return; saveGh.disabled = true; saveGh.textContent = "सेव हो रहा है..."; try { await ghWriteFile(path.trim(), code, `Update ${path.trim()} via MYRA AI v4.8`);
+            saveGh.textContent = "सेव ✓";
+            setTimeout(() => { saveGh.textContent = origLabel; saveGh.disabled = false; }, 1800);
+          } catch (e) {
+            alert(formatErr(e));
+            saveGh.textContent = origLabel;
+            saveGh.disabled = false;
+          }
+        };
+        actions.appendChild(saveGh);
+      }
+      parent.appendChild(actions);
+    }
+
+    function appendInlineMd(parent, text) {
+      const tokenRe = /(\*\*[^*]+\*\*|`[^`\n]+`)/g;
+      let last = 0, match;
+      while ((match = tokenRe.exec(text)) !== null) {
+        if (match.index > last) parent.appendChild(document.createTextNode(text.slice(last, match.index)));
+        const tok = match[0];
+        if (tok.startsWith("**")) {
+          const b = document.createElement("strong");
+          b.textContent = tok.slice(2, -2);
+          parent.appendChild(b);
+        } else {
+          const c = document.createElement("code");
+          c.className = "inline-code";
+          c.textContent = tok.slice(1, -1);
+          parent.appendChild(c);
+        }
+        last = tokenRe.lastIndex;
+      }
+      if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    }
+
+    function renderFormattedText(container, text, isBot = true) {
+      container.textContent = "";
+      if (!isBot) { container.textContent = text || ""; return; }
+      const src = text || "";
+      const fenceRe = /```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g;
+      let last = 0, match;
+      while ((match = fenceRe.exec(src)) !== null) {
+        if (match.index > last) {
+          const span = document.createElement("div");
+          appendInlineMd(span, src.slice(last, match.index).replace(/\n+$/, ""));
+          if (span.childNodes.length) container.appendChild(span);
+        }
+        appendCodeBlock(container, match[2].replace(/\n$/, ""), { lang: match[1] || "" });
+        last = fenceRe.lastIndex;
+      }
+      if (last < src.length) {
+        const tail = src.slice(last).replace(/^\n+/, "");
+        if (tail) {
+          const span = document.createElement("div");
+          appendInlineMd(span, tail);
+          container.appendChild(span);
+        }
+      }
+    }
+
     function buildMsgEl(m) {
       const div = document.createElement("div"); div.className = `msg ${m.who}`;
-      const p = document.createElement("div"); p.textContent = m.text || ""; div.appendChild(p);
+      const p = document.createElement("div");
+      renderFormattedText(p, m.text || "", m.who === "bot");
+      div.appendChild(p);
       if (m.code) {
-        const pre = document.createElement("pre"); pre.className = "code-block"; pre.textContent = m.code; div.appendChild(pre);
-        const actions = document.createElement("div"); actions.className = "code-actions";
-        const cp = document.createElement("button"); cp.className = "copy-mini"; cp.textContent = "कॉपी";
-        cp.onclick = async () => {
-          const ok = await copyTextSafe(m.code);
-          cp.textContent = ok ? "कॉपी ✓" : "कॉपी फेल";
-          setTimeout(() => cp.textContent = "कॉपी", 1500);
-        };
-        actions.appendChild(cp);
-        const isHtml = m.lang === "html" || /<!doctype html|<html|<body|<script/i.test(m.code);
-        if (isHtml) {
-          const runHtml = document.createElement("button"); runHtml.className = "copy-mini"; runHtml.textContent = "▶ लाइव प्रीव्यू";
-          runHtml.onclick = () => {
-            let existing = div.querySelector(".preview-frame");
-            if (existing) { existing.remove(); return; }
-            const iframe = document.createElement("iframe");
-            iframe.className = "preview-frame";
-            iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-modals");
-            iframe.srcdoc = m.code;
-            div.appendChild(iframe);
-          };
-          actions.appendChild(runHtml);
-        }
-        if (!m.readOnly) {
-          const saveGh = document.createElement("button"); saveGh.className = "copy-mini";
-          const origLabel = m.targetPath ? `GitHub पर अपडेट (${m.targetPath})` : "GitHub पर सेव";
-          saveGh.textContent = origLabel;
-          // कमी #9 फिक्स: डबल-टैप रोकने के लिए disabled लॉक
-          saveGh.onclick = async () => {
-            if (saveGh.disabled) return;
-            const defName = m.targetPath || (isHtml ? "preview.html" : "scripts/myra_code.py");
-            const path = prompt("GitHub फाइल का नाम:", defName);
-            if (!path || !path.trim()) return;
-            saveGh.disabled = true;
-            saveGh.textContent = "सेव हो रहा है...";
-            try {
-              await ghWriteFile(path.trim(), m.code, `Update ${path.trim()} via MYRA AI v4.5`);
-              saveGh.textContent = "सेव ✓";
-              setTimeout(() => { saveGh.textContent = origLabel; saveGh.disabled = false; }, 1800);
-            } catch (e) {
-              alert(e.message);
-              saveGh.textContent = origLabel;
-              saveGh.disabled = false;
-            }
-          };
-          actions.appendChild(saveGh);
-        }
-        div.appendChild(actions);
+        appendCodeBlock(div, m.code, { lang: m.lang, targetPath: m.targetPath, readOnly: m.readOnly });
       }
       return { div, textEl: p };
     }
@@ -328,7 +417,6 @@
       $("msgCount").textContent = messages.length;
     }
 
-    // कमी #13 फिक्स: DOM नोड्स भी अधिकतम 80 तक सीमित
     function addMsg(text, who, extra = {}) {
       const msg = Object.assign({ who, text }, extra);
       messages.push(msg);
@@ -364,11 +452,15 @@
     }
     $("noteSearch").addEventListener("input", renderNotes);
 
-    // ===== कमी #3 और #4 फिक्स: GC-Safe + Word-Safe Hindi TTS =====
+    // ===== फिक्स #1: cancel() के बाद 80ms सुरक्षित ब्रेक वाला Android Chrome TTS =====
     let hindiVoice = null;
     let speakTimer = null;
     let speakGen = 0;
-    let activeUtterance = null; // Android Chrome GC बग से बचाव
+    let activeUtterance = null;
+    let ttsQueue = [];
+    let ttsActive = false;
+    let ttsErrCount = 0;
+    let ttsWaitUntil = 0;
 
     function loadVoices() {
       if (!("speechSynthesis" in window)) return;
@@ -403,7 +495,11 @@
     function stopSpeaking() {
       speakGen++;
       clearTimeout(speakTimer);
+      ttsQueue = [];
+      ttsActive = false;
+      ttsErrCount = 0;
       activeUtterance = null;
+      ttsWaitUntil = Date.now() + 80;
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
@@ -431,35 +527,59 @@
         }
       }
       if (cur) chunks.push(cur.trim());
-      return chunks.slice(0, 15);
+      return chunks;
+    }
+
+    function pumpSpeech(myGen) {
+      if (cfg.mute || myGen !== speakGen || !ttsQueue.length) {
+        if (myGen === speakGen) { ttsActive = false; activeUtterance = null; }
+        return;
+      }
+      ttsActive = true;
+      const wait = ttsWaitUntil - Date.now();
+      if (wait > 0) {
+        clearTimeout(speakTimer);
+        speakTimer = setTimeout(() => pumpSpeech(myGen), wait);
+        return;
+      }
+      const chunk = ttsQueue.shift();
+      try {
+        window.speechSynthesis.resume();
+        const u = new SpeechSynthesisUtterance(chunk);
+        activeUtterance = u;
+        u.lang = "hi-IN";
+        if (hindiVoice) u.voice = hindiVoice;
+        u.rate = clampRate(cfg.rate);
+        u.volume = 1.0;
+        u.onend = () => { ttsErrCount = 0; pumpSpeech(myGen); };
+        u.onerror = () => {
+          if (myGen !== speakGen) return;
+          ttsErrCount++;
+          if (ttsErrCount < 2) pumpSpeech(myGen);
+          else { ttsActive = false; activeUtterance = null; ttsQueue = []; }
+        };
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        ttsActive = false; activeUtterance = null;
+      }
+    }
+
+    function enqueueSpeech(text, myGen) {
+      if (cfg.mute || !("speechSynthesis" in window) || !text || myGen !== speakGen) return;
+      const clean = text.replace(/```[\s\S]*?```/g, "कोड तैयार है।").replace(/[*#_`~>]/g, "").replace(/https?:\/\/\S+/g, "").trim();
+      if (!clean) return;
+      loadVoices();
+      const parts = splitForSpeech(clean);
+      for (const p of parts) {
+        if (ttsQueue.length < 30) ttsQueue.push(p);
+      }
+      if (!ttsActive) pumpSpeech(myGen);
     }
 
     function speak(text) {
       if (cfg.mute || !("speechSynthesis" in window) || !text) return;
-      const clean = text.replace(/```[\s\S]*?```/g, "कोड तैयार है।").replace(/[*#_`~>]/g, "").replace(/https?:\/\/\S+/g, "").trim();
-      if (!clean) return;
-      loadVoices();
       stopSpeaking();
-      const myGen = speakGen;
-      const chunks = splitForSpeech(clean);
-      const rate = clampRate(cfg.rate);
-
-      function speakNext(idx) {
-        if (cfg.mute || myGen !== speakGen || idx >= chunks.length) { activeUtterance = null; return; }
-        try {
-          window.speechSynthesis.resume();
-          const u = new SpeechSynthesisUtterance(chunks[idx]);
-          activeUtterance = u;
-          u.lang = "hi-IN";
-          if (hindiVoice) u.voice = hindiVoice;
-          u.rate = rate;
-          u.volume = 1.0;
-          u.onend = () => speakNext(idx + 1);
-          u.onerror = () => { if (myGen === speakGen) activeUtterance = null; };
-          window.speechSynthesis.speak(u);
-        } catch (_) { activeUtterance = null; }
-      }
-      speakTimer = setTimeout(() => speakNext(0), 70);
+      enqueueSpeech(text, speakGen);
     }
 
     $("stopVoiceBtn").onclick = () => {
@@ -474,9 +594,7 @@
         speak("आवाज़ चालू हो गई है बॉस।");
       }
     };
-    // ============================================================
 
-    // कमी #15 फिक्स: डेंजर मोड सेव रहेगा
     function setDanger(on, persist = true) {
       document.body.classList.toggle("danger", !!on);
       $("modeBtn").textContent = on ? "नॉर्मल" : "डेंजर";
@@ -490,9 +608,9 @@
       addMsg(reply, "bot", { system: true }); speak(reply);
     };
 
-    // कमी #5 फिक्स: चैट साफ़ करते समय चालू स्ट्रीम और आवाज़ दोनों बंद होंगे
     $("clearChatBtn").onclick = () => {
       if (!confirm("पूरी चैट हिस्ट्री और मेमोरी साफ़ करनी है?")) return;
+      requestGen++;
       if (activeAbort) activeAbort.abort("clear");
       stopSpeaking();
       setBusy(false);
@@ -508,7 +626,14 @@
       btn.classList.toggle("stop", busy);
     }
 
-    // कमी #2 फिक्स: FastAPI का असली detail एरर पढ़ना
+    function formatErr(err) {
+      if (err === "user") return "रिक्वेस्ट रोक दी गई।";
+      if (err === "timeout") return "रिक्वेस्ट टाइमआउट हो गई (सर्वर से समय पर जवाब नहीं आया)।";
+      if (err && err.name === "AbortError") return "रिक्वेस्ट रोक दी गई (या टाइमआउट हो गया)।";
+      if (typeof err === "string") return "एरर: " + err;
+      return "एरर: " + (err && err.message ? err.message : "अज्ञात एरर");
+    }
+
     async function readErrorDetail(res, fallback) {
       try {
         const text = await res.text();
@@ -516,6 +641,7 @@
           const j = JSON.parse(text);
           if (typeof j.detail === "string") return j.detail;
           if (Array.isArray(j.detail) && j.detail[0]?.msg) return j.detail[0].msg;
+          if (typeof j.message === "string") return j.message;
         } catch (_) {}
         if (text && text.length < 220) return text;
       } catch (_) {}
@@ -535,14 +661,16 @@
         const res = await fetch(`${base}${endpoint}`, { method: "POST", headers: serverHeaders(), body: JSON.stringify(payload), signal: controller.signal });
         if (res.status === 401) throw new Error("Server Secret Password गलत है।");
         if (!res.ok) throw new Error(await readErrorDetail(res, `सर्वर एरर (${res.status})`));
-        return await res.json();
+        const rawText = await res.text();
+        try { return JSON.parse(rawText); }
+        catch (_) { throw new Error("सर्वर से गलत (non-JSON) जवाब आया।"); }
       } finally {
         clearTimeout(timer);
         if (activeAbort === controller) activeAbort = null;
       }
     }
 
-    // कमी #1, #6 और #14 फिक्स: असली स्ट्रीम Abort + इनएक्टिविटी टाइमआउट + स्मार्ट स्क्रॉल + खाली बबल क्लीनअप
+    // ===== फिक्स #2 और #3: सेफ ``` बफर + Markdown रेंडर के बाद ऑटो-स्क्रॉल =====
     async function streamChat(prompt, history) {
       const base = normalizeServerUrl(cfg.colabUrl);
       if (!base) throw new Error("पहले ऊपर ⚙ सेटिंग्स में अपना Server लिंक डालें।");
@@ -553,6 +681,46 @@
       const resetTimer = (ms) => { clearTimeout(timer); timer = setTimeout(() => controller.abort("timeout"), ms); };
 
       let bubble = null;
+      let streamSpeechGen = null;
+      let spokenBuf = "";
+      let inCodeFence = false;
+      let warningChecked = false;
+      let isWarningReply = false;
+      const box = $("chat");
+
+      function feedLiveSpeech(delta) {
+        if (cfg.mute || isWarningReply) return;
+        spokenBuf += delta;
+        if (!warningChecked && spokenBuf.trim().length >= 2) {
+          warningChecked = true;
+          if (spokenBuf.trim().startsWith("⚠️")) { isWarningReply = true; return; }
+          stopSpeaking();
+          streamSpeechGen = speakGen;
+        }
+        if (!warningChecked) return;
+
+        while (spokenBuf.includes("```")) {
+          const idx = spokenBuf.indexOf("```");
+          const before = spokenBuf.slice(0, idx);
+          spokenBuf = spokenBuf.slice(idx + 3);
+          if (!inCodeFence) {
+            if (before.trim()) enqueueSpeech(before, streamSpeechGen);
+            enqueueSpeech("कोड तैयार है।", streamSpeechGen);
+          }
+          inCodeFence = !inCodeFence;
+        }
+        if (inCodeFence) {
+          spokenBuf = spokenBuf.slice(-2);
+          return;
+        }
+
+        const m = spokenBuf.match(/^([\s\S]*?[।.!?\n])(\s+[\s\S]*)$/);
+        if (m && m[1].trim().length >= 12) {
+          enqueueSpeech(m[1], streamSpeechGen);
+          spokenBuf = m[2];
+        }
+      }
+
       try {
         const res = await fetch(`${base}/chat-stream`, { method: "POST", headers: serverHeaders(), body: JSON.stringify({ prompt, history }), signal: controller.signal });
         if (res.status === 401) throw new Error("Server Secret Password गलत है।");
@@ -561,29 +729,51 @@
         bubble = addMsg("", "bot");
         const reader = res.body.getReader();
         const decoder = new TextDecoder("utf-8");
-        const box = $("chat");
 
         while (true) {
           resetTimer(35000);
           const { done, value } = await reader.read();
           if (done) break;
           const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 60;
-          bubble.msg.text += decoder.decode(value, { stream: true });
+          const chunk = decoder.decode(value, { stream: true });
+          bubble.msg.text += chunk;
           bubble.textEl.textContent = bubble.msg.text;
           if (nearBottom) box.scrollTop = box.scrollHeight;
+          feedLiveSpeech(chunk);
         }
         const tail = decoder.decode();
-        if (tail) { bubble.msg.text += tail; bubble.textEl.textContent = bubble.msg.text; }
+        if (tail) {
+          bubble.msg.text += tail;
+          feedLiveSpeech(tail);
+        }
 
-        if (!bubble.msg.text.trim()) {
+        const finalTxt = bubble.msg.text.trim();
+        if (!finalTxt) {
           bubble.div.remove();
           const i = messages.indexOf(bubble.msg);
           if (i !== -1) messages.splice(i, 1);
           saveChat();
           throw new Error("सर्वर से खाली जवाब आया।");
         }
+
+        const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+        renderFormattedText(bubble.textEl, bubble.msg.text, true);
+        if (wasNearBottom) box.scrollTop = box.scrollHeight;
+
+        if (finalTxt.startsWith("⚠️")) {
+          bubble.msg.system = true;
+          saveChat();
+          return;
+        }
         saveChat();
-        speak(bubble.msg.text);
+
+        if (!cfg.mute && !isWarningReply && !inCodeFence && spokenBuf.trim()) {
+          if (streamSpeechGen === null) {
+            speak(spokenBuf.trim());
+          } else {
+            enqueueSpeech(spokenBuf.trim(), streamSpeechGen);
+          }
+        }
       } catch (err) {
         if (bubble) {
           if (!bubble.msg.text.trim()) {
@@ -591,8 +781,10 @@
             const i = messages.indexOf(bubble.msg);
             if (i !== -1) messages.splice(i, 1);
           } else if (controller.signal.reason === "user") {
+            const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
             bubble.msg.text += "\n[रोक दिया गया]";
-            bubble.textEl.textContent = bubble.msg.text;
+            renderFormattedText(bubble.textEl, bubble.msg.text, true);
+            if (wasNearBottom) box.scrollTop = box.scrollHeight;
           }
           saveChat();
         }
@@ -605,14 +797,31 @@
       }
     }
 
-    // कमी #7 और #11 फिक्स: लाइव मोडल इनपुट सपोर्ट + 0-बाइट फाइल सपोर्ट
+    async function ghFetch(url, options = {}, trackActive = false) {
+      const controller = new AbortController();
+      if (trackActive) activeAbort = controller;
+      const timer = setTimeout(() => controller.abort("timeout"), 20000);
+      try {
+        return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+      } finally {
+        clearTimeout(timer);
+        if (trackActive && activeAbort === controller) activeAbort = null;
+      }
+    }
+
+    async function parseGhJson(res) {
+      const raw = await res.text();
+      try { return JSON.parse(raw); }
+      catch (_) { throw new Error(`GitHub से अमान्य जवाब मिला (${res.status})`); }
+    }
+
     function getLiveGhCfg(useModal = false) {
       if (!useModal) return { token: cfg.ghToken, owner: cfg.ghOwner, repo: cfg.ghRepo, branch: cfg.ghBranch };
       return {
         token: $("ghToken").value.trim(),
-        owner: $("ghOwner").value.trim() || cfg.ghOwner || "ramkhima051-png",
-        repo: $("ghRepo").value.trim() || cfg.ghRepo || "myra-",
-        branch: $("ghBranch").value.trim() || cfg.ghBranch || "main",
+        owner: cleanSlug($("ghOwner").value, cfg.ghOwner || "ramkhima051-png"),
+        repo: cleanSlug($("ghRepo").value, cfg.ghRepo || "myra-"),
+        branch: cleanBranch($("ghBranch").value, cfg.ghBranch || "main"),
       };
     }
     function encodeGhPath(path) {
@@ -620,21 +829,25 @@
     }
     function ghHeaders(g) { const h = { "Accept": "application/vnd.github+json" }; if (g.token) h["Authorization"] = `Bearer ${g.token}`; return h; }
 
-    async function ghListFiles(useModal = false) {
+    async function ghListFiles(useModal = false, trackActive = false) {
       const g = getLiveGhCfg(useModal);
       const url = `https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/contents?ref=${encodeURIComponent(g.branch)}`;
-      const res = await fetch(url, { headers: ghHeaders(g) });
-      if (!res.ok) throw new Error(`GitHub error ${res.status}`);
-      const data = await res.json();
+      const res = await ghFetch(url, { headers: ghHeaders(g) }, trackActive);
+      if (!res.ok) throw new Error(await readErrorDetail(res, `GitHub एरर (${res.status})`));
+      const data = await parseGhJson(res);
+      if (!Array.isArray(data)) throw new Error("रिपॉजिटरी लिस्ट नहीं मिली।");
       return data.map(item => `${item.type === "dir" ? "📁" : "📄"} ${item.name}`).join("\n");
     }
-    async function ghReadFile(path, useModal = false) {
+    async function ghReadFile(path, useModal = false, trackActive = false) {
       const g = getLiveGhCfg(useModal);
       const url = `https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/contents/${encodeGhPath(path)}?ref=${encodeURIComponent(g.branch)}`;
-      const res = await fetch(url, { headers: ghHeaders(g) });
+      const res = await ghFetch(url, { headers: ghHeaders(g) }, trackActive);
       if (res.status === 404) { const e = new Error("फ़ाइल नहीं मिली (404)"); e.status = 404; throw e; }
-      if (!res.ok) { const e = new Error(`GitHub एरर (${res.status})`); e.status = res.status; throw e; }
-      const data = await res.json();
+      if (!res.ok) {
+        const msg = await readErrorDetail(res, `GitHub एरर (${res.status})`);
+        const e = new Error(msg); e.status = res.status; throw e;
+      }
+      const data = await parseGhJson(res);
       if (Array.isArray(data) || data.type !== "file") throw new Error("यह फाइल नहीं, एक फोल्डर है।");
       if (data.size === 0) return { content: "", sha: data.sha };
       if (!data.content) throw new Error("फाइल 1 MB से बड़ी है — सीधे GitHub पर एडिट करें।");
@@ -647,21 +860,24 @@
       try { sha = (await ghReadFile(path, useModal)).sha; }
       catch (e) { if (e.status !== 404) throw e; }
       const url = `https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/contents/${encodeGhPath(path)}`;
-      const res = await fetch(url, {
+      const res = await ghFetch(url, {
         method: "PUT",
         headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(g)),
-        body: JSON.stringify({ message: commitMsg || `Update ${path} via MYRA AI v4.5`, content: toBase64Utf8(content), branch: g.branch, ...(sha ? { sha } : {}) })
+        body: JSON.stringify({ message: commitMsg || `Update ${path} via MYRA AI v4.8`, content: toBase64Utf8(content), branch: g.branch, ...(sha ? { sha } : {}) })
       });
-      if (!res.ok) throw new Error(`Commit फेल (${res.status})`);
+      if (!res.ok) throw new Error(await readErrorDetail(res, `Commit फेल (${res.status})`));
       return true;
     }
 
-    async function handleCommand(raw) {
-      const text = raw.trim();
+    async function handleCommand(raw, opts = {}) {
+      const text = (raw || "").trim();
       if (!text || isBusy) return;
+      if (text.length > 8000) {
+        addMsg("एरर: मैसेज बहुत लंबा है (अधिकतम 8000 अक्षर)।", "bot", { system: true });
+        return;
+      }
       const low = text.toLowerCase();
 
-      // कमी #12 फिक्स: चैट में जोड़ने से पहले ही मोड इनपुट की जाँच
       if (activeMode === "fix" && !$("fixFilePath").value.trim()) {
         addMsg("एरर: ऊपर बॉक्स में GitHub फाइल का नाम लिखें (उदा. index.html या server.py)।", "bot", { system: true });
         return;
@@ -674,38 +890,48 @@
         addMsg("एरर: 'सर्च:' के आगे खोजने वाला विषय लिखें।", "bot", { system: true });
         return;
       }
+      if (low.startsWith("read file ") && !text.slice(10).trim()) {
+        addMsg("एरर: 'read file ' के आगे फाइल का नाम लिखें।", "bot", { system: true });
+        return;
+      }
+
+      if (opts.clearInput) $("cmdInput").value = "";
 
       const recentHistory = messages
-        .filter(m => !m.system && m.text && !m.text.startsWith("एरर:"))
+        .filter(m => !m.system && m.text && !m.text.startsWith("एरर:") && !m.text.startsWith("⚠️"))
         .slice(-10)
         .map(m => ({ role: m.who === "user" ? "user" : "assistant", content: m.text.slice(0, 1500) }));
 
       addMsg(text, "user");
+      const myGen = ++requestGen;
       setBusy(true);
       try {
         if (activeMode === "fix") {
           const targetPath = $("fixFilePath").value.trim();
           $("status").textContent = `${targetPath} GitHub से पढ़ रही हूँ...`;
-          const fileObj = await ghReadFile(targetPath);
-          // कमी #10 फिक्स: server.py की 30,000 अक्षर लिमिट से पहले साफ़ जाँच
+          const fileObj = await ghReadFile(targetPath, false, true);
           if (fileObj.content.length > 29500) {
             throw new Error(`${targetPath} बहुत बड़ी है (${fileObj.content.length} अक्षर)। ऑटो-फिक्स की सीमा 29,500 अक्षर है।`);
           }
           const data = await callServer("/fix-code", { filename: targetPath, code: fileObj.content, instruction: text }, `AI ${targetPath} को ठीक कर रहा है...`);
-          addMsg(`🔧 ${targetPath} का सुधरा हुआ कोड तैयार है — नीचे बटन से GitHub पर अपडेट करें:`, "bot", { code: data.fixed_code || "", targetPath });
+          const fixed = (data.fixed_code || "").trim();
+          if (!fixed) throw new Error("AI से कोई अपडेटेड कोड नहीं मिला। कृपया दोबारा कोशिश करें।");
+          addMsg(`🔧 ${targetPath} का सुधरा हुआ कोड तैयार है — नीचे बटन से GitHub पर अपडेट करें:`, "bot", { code: fixed, targetPath });
           speak("फाइल का सुधरा हुआ कोड तैयार है बॉस।");
           return;
         }
         if (activeMode === "code" || low.startsWith("code:") || low.startsWith("कोड:")) {
           const task = text.replace(/^(code:|कोड:)/i, "").trim();
           const data = await callServer("/code-agent", { prompt: task, max_retries: 3 }, "कोड लिखकर टेस्ट कर रही हूँ...");
+          const finalCode = (data.final_code || "").trim();
+          if (!finalCode) throw new Error("AI से कोई कोड नहीं मिला। कृपया दोबारा कोशिश करें।");
           if (data.lang === "html") {
-            addMsg("🌐 HTML/JS कोड तैयार है — नीचे '▶ लाइव प्रीव्यू' दबाकर यहीं चलाएं:", "bot", { code: data.final_code || "", lang: "html" });
+            addMsg("🌐 HTML/JS कोड तैयार है — नीचे '▶ लाइव प्रीव्यू' दबाकर यहीं चलाएं:", "bot", { code: finalCode, lang: "html" });
             speak("एचटीएमएल कोड तैयार है बॉस, लाइव प्रीव्यू देखें।");
           } else {
             const tries = data.history ? data.history.length : 1;
             const head = data.status === "success" ? `✅ Python कोड सफल रहा (${tries} कोशिश में)\n\nआउटपुट:\n${data.output || "(कोई प्रिंट आउटपुट नहीं)"}` : `❌ ${tries} कोशिश के बाद भी एरर:\n${data.error || "अज्ञात एरर"}`;
-            addMsg(head, "bot", { code: data.final_code || "", lang: "python" });
+            addMsg(head, "bot", { code: finalCode, lang: "python" });
             speak(data.status === "success" ? "कोड सफलतापूर्वक रन हो गया है बॉस।" : "कोड में अभी एरर है बॉस।");
           }
           return;
@@ -724,14 +950,14 @@
         else if (/^(समय|टाइम|time|अभी क्या समय है|क्या टाइम है)$/i.test(low)) { reply = "अभी समय है " + new Date().toLocaleTimeString("hi-IN"); }
         else if (/^(तारीख|डेट|date|आज की तारीख)$/i.test(low)) { reply = "आज की तारीख है " + new Date().toLocaleDateString("hi-IN"); }
         else if (low.startsWith("नोट लिखो") || low.startsWith("note ")) {
-          const clean = text.replace(/^(नोट लिखो|note)/i, "").trim();
+          const clean = text.replace(/^(नोट लिखो|note)/i, "").replace(/^[:\-\s]+/, "").trim();
           if (clean) { notes.push(clean); saveNotes(); reply = `नोट सेव कर दिया बॉस: ${clean}`; }
           else reply = "नोट के आगे लिखें कि क्या सेव करना है।";
         }
-        else if (low === "repo files" || low === "रिपो फाइल") { $("status").textContent = "GitHub रिपो देख रही हूँ..."; reply = `(${cfg.ghOwner}/${cfg.ghRepo}) फाइलें:\n` + (await ghListFiles()); }
+        else if (low === "repo files" || low === "रिपो फाइल") { $("status").textContent = "GitHub रिपो देख रही हूँ..."; reply = `(${cfg.ghOwner}/${cfg.ghRepo}) फाइलें:\n` + (await ghListFiles(false, true)); }
         else if (low.startsWith("read file ")) {
           const filePath = text.slice(10).trim();
-          const f = await ghReadFile(filePath);
+          const f = await ghReadFile(filePath, false, true);
           const truncated = f.content.length > 2500;
           addMsg(`📄 ${filePath}${truncated ? " (सिर्फ प्रीव्यू — एडिट के लिए ⚙ सेटिंग्स एडिटर इस्तेमाल करें)" : ""}:`, "bot", { code: f.content.slice(0, 2500), readOnly: true, system: true });
           return;
@@ -742,11 +968,13 @@
 
         addMsg(reply, "bot", { system: true }); speak(reply);
       } catch (err) {
-        const msg = err.name === "AbortError" ? "रिक्वेस्ट रोक दी गई (या टाइमआउट हो गया)।" : ("एरर: " + err.message);
-        addMsg(msg, "bot", { system: true });
+        if (err === "clear" || myGen !== requestGen) return;
+        addMsg(formatErr(err), "bot", { system: true });
       } finally {
-        setBusy(false);
-        $("status").textContent = "तैयार हूँ बॉस";
+        if (myGen === requestGen) {
+          setBusy(false);
+          $("status").textContent = "तैयार हूँ बॉस";
+        }
       }
     }
 
@@ -757,48 +985,46 @@
         return;
       }
       unlockVoice();
-      const val = $("cmdInput").value;
-      $("cmdInput").value = "";
-      handleCommand(val);
+      handleCommand($("cmdInput").value, { clearInput: true });
     };
     $("cmdInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !isBusy) $("sendBtn").click(); });
 
-    // कमी #15 फिक्स: बैकड्रॉप क्लिक और Esc से मोडल बंद
     function closeSettings() { $("settingsModal").classList.remove("open"); }
     $("settingsBtn").onclick = () => {
       $("colabUrl").value = cfg.colabUrl; $("colabSecret").value = cfg.colabSecret;
       $("muteToggle").checked = !!cfg.mute; $("speechRate").value = clampRate(cfg.rate);
       $("ghToken").value = cfg.ghToken; $("ghOwner").value = cfg.ghOwner; $("ghRepo").value = cfg.ghRepo; $("ghBranch").value = cfg.ghBranch;
+      $("ghListOut").style.display = "none";
       $("settingsModal").classList.add("open");
     };
     $("closeSettingsBtn").onclick = closeSettings;
     $("settingsModal").addEventListener("click", (e) => { if (e.target === $("settingsModal")) closeSettings(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("settingsModal").classList.contains("open")) closeSettings(); });
 
-    // कमी #8 फिक्स: Mute सेव करते ही चलती आवाज़ बंद होगी
     $("saveSettingsBtn").onclick = () => {
       cfg.colabUrl = normalizeServerUrl($("colabUrl").value);
       cfg.colabSecret = $("colabSecret").value.trim();
       cfg.mute = $("muteToggle").checked;
       cfg.rate = clampRate($("speechRate").value);
       cfg.ghToken = $("ghToken").value.trim();
-      cfg.ghOwner = $("ghOwner").value.trim() || "ramkhima051-png";
-      cfg.ghRepo = $("ghRepo").value.trim() || "myra-";
-      cfg.ghBranch = $("ghBranch").value.trim() || "main";
+      cfg.ghOwner = cleanSlug($("ghOwner").value, "ramkhima051-png");
+      cfg.ghRepo = cleanSlug($("ghRepo").value, "myra-");
+      cfg.ghBranch = cleanBranch($("ghBranch").value, "main");
       if (cfg.mute) stopSpeaking();
       saveCfg(); closeSettings();
       addMsg("सेटिंग्स सेव हो गई हैं बॉस!", "bot", { system: true });
     };
 
-    // कमी #7 और #9 फिक्स: मोडल के GitHub बटनों पर लाइव इनपुट + disabled लॉक
     async function withBtnLock(btn, fn) {
       if (btn.disabled) return;
       btn.disabled = true;
-      try { await fn(); } catch (e) { alert(e.message); }
+      try { await fn(); } catch (e) { alert(formatErr(e)); }
       finally { btn.disabled = false; }
     }
     $("ghListBtn").onclick = () => withBtnLock($("ghListBtn"), async () => {
-      $("ghFileContent").value = await ghListFiles(true);
+      const out = $("ghListOut");
+      out.textContent = await ghListFiles(true);
+      out.style.display = "block";
     });
     $("ghLoadFileBtn").onclick = () => withBtnLock($("ghLoadFileBtn"), async () => {
       const p = $("ghFilePath").value.trim();
@@ -809,7 +1035,7 @@
       const p = $("ghFilePath").value.trim();
       if (!p) return alert("पहले फाइल का नाम लिखें।");
       if (!confirm(`क्या आप "${p}" को GitHub पर Commit करना चाहते हैं?`)) return;
-      await ghWriteFile(p, $("ghFileContent").value, `Update ${p} from MYRA AI v4.5`, true);
+      await ghWriteFile(p, $("ghFileContent").value, `Update ${p} from MYRA AI v4.8`, true);
       alert(`${p} सफलतापूर्वक सेव हो गई!`);
     });
 
@@ -823,14 +1049,32 @@
       if (!SpeechRec) { $("status").textContent = "वॉइस इनपुट के लिए Chrome इस्तेमाल करें।"; return; }
       const rec = new SpeechRec();
       activeRec = rec;
+      let hadErr = false;
       rec.lang = "hi-IN"; rec.interimResults = false;
       $("orb").classList.add("listening"); $("status").textContent = "सुन रही हूँ बॉस... (रोकने के लिए फिर टैप करें)";
       rec.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
-        setTimeout(() => handleCommand(transcript), 150);
+        activeRec = null;
+        $("orb").classList.remove("listening");
+        handleCommand(transcript);
       };
-      rec.onerror = () => { $("status").textContent = "आवाज़ साफ नहीं आई — फिर से टैप करें।"; };
-      rec.onend = () => { activeRec = null; $("orb").classList.remove("listening"); if (!isBusy) $("status").textContent = "तैयार हूँ बॉस"; };
+      rec.onerror = (e) => {
+        hadErr = true;
+        const map = {
+          "not-allowed": "माइक की परमिशन बंद है — ब्राउज़र सेटिंग में Microphone Allow करें।",
+          "service-not-allowed": "ब्राउज़र में वॉइस सर्विस बंद है।",
+          "network": "इंटरनेट एरर — माइक के लिए नेटवर्क चालू रखें।",
+          "no-speech": "कोई आवाज़ सुनाई नहीं दी — फिर से टैप करके बोलें।",
+          "audio-capture": "माइक उपलब्ध नहीं है या किसी और ऐप में चल रहा है।",
+          "aborted": "माइक बंद कर दिया गया।"
+        };
+        $("status").textContent = map[e.error] || `माइक एरर (${e.error}) — फिर से टैप करें।`;
+      };
+      rec.onend = () => {
+        activeRec = null;
+        $("orb").classList.remove("listening");
+        if (!isBusy && !hadErr) $("status").textContent = "तैयार हूँ बॉस";
+      };
       try { rec.start(); } catch (_) { activeRec = null; $("orb").classList.remove("listening"); }
     }
     $("micBtn").onclick = startListening;
