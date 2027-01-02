@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -16,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-app = FastAPI(title="MYRA Open-Source AI Server", version="5.0")
+app = FastAPI(title="MYRA Open-Source AI Server", version="5.1")
 
 app.add_middleware(
     CORSMiddleware,
@@ -29,21 +30,9 @@ app.add_middleware(
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 SECRET_KEY = os.getenv("MYRA_SECRET", "").strip()
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
 
-# बंद हो चुके मॉडल अपने आप हट जाएंगे और ओपन-सोर्स फ्री मॉडल ऑटो-स्विच होंगे
-DEAD_MODELS = {"google/gemma-3-27b-it:free"}
-DEFAULT_OPEN_MODELS = [
-    "openrouter/free",
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "qwen/qwen3-coder:free",
-    "mistralai/mistral-small-3.1-24b-instruct:free",
-]
-_env_models = [
-    m.strip()
-    for m in os.getenv("OPENROUTER_MODELS", "").split(",")
-    if m.strip() and m.strip() not in DEAD_MODELS
-]
-MODELS = _env_models + [m for m in DEFAULT_OPEN_MODELS if m not in _env_models]
+_MODEL_CACHE = {"ts": 0.0, "models": ["openrouter/free"]}
 
 SYSTEM_CHAT_PROMPT = (
     "तुम MYRA हो — एक स्मार्ट, मददगार, ओपन-सोर्स हिंदी AI असिस्टेंट। "
@@ -56,9 +45,10 @@ SYSTEM_CHAT_PROMPT = (
 SYSTEM_APP_PROMPT = (
     "You are MYRA Open-Source App Builder. Return ONLY a single complete, self-contained, "
     "mobile-friendly HTML5 file (with embedded <style> and <script>) inside a ```html ... ``` block. "
-    "No explanations outside the code block. Use clean dark/modern mobile UI, Hindi labels when "
-    "appropriate, working buttons, localStorage persistence if useful, and Web Speech API (hi-IN) "
-    "if voice/soundbox is requested. Never use external broken CDNs."
+    "Keep CSS and JS clean and compact so the full file always finishes cleanly. "
+    "No explanations outside the code block. Use modern dark mobile UI, Hindi labels when "
+    "appropriate, working buttons, and Web Speech API (hi-IN) if voice/soundbox is requested. "
+    "Never use external CDNs."
 )
 
 
@@ -80,6 +70,40 @@ def openrouter_headers() -> dict:
     }
 
 
+def get_live_free_models(force_refresh: bool = False) -> List[str]:
+    now = time.time()
+    if not force_refresh and (now - _MODEL_CACHE["ts"] < 600) and len(_MODEL_CACHE["models"]) > 1:
+        return _MODEL_CACHE["models"]
+
+    models = ["openrouter/free"]
+    try:
+        req = urllib.request.Request(
+            OPENROUTER_MODELS_URL,
+            headers={"User-Agent": "MYRA-OpenSource/5.1"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace")).get("data", [])
+
+        free_ids = []
+        for item in data:
+            mid = item.get("id", "")
+            pricing = item.get("pricing") or {}
+            is_zero = str(pricing.get("prompt", "")) in ("0", "0.0") and str(pricing.get("completion", "")) in ("0", "0.0")
+            if mid and (mid.endswith(":free") or is_zero) and mid != "openrouter/free":
+                free_ids.append(mid)
+
+        # बेहतर कोडिंग/चैट मॉडलों को प्राथमिकता
+        preferred_keys = ("qwen", "llama", "deepseek", "gemma", "mistral")
+        free_ids.sort(key=lambda m: (0 if any(k in m.lower() for k in preferred_keys) else 1, m))
+        models.extend(free_ids[:8])
+        _MODEL_CACHE["ts"] = now
+        _MODEL_CACHE["models"] = models
+    except Exception:
+        pass
+
+    return _MODEL_CACHE["models"]
+
+
 def extract_code(text: str, prefer_html: bool = False) -> str:
     if not text:
         return ""
@@ -97,7 +121,8 @@ def extract_code(text: str, prefer_html: bool = False) -> str:
 def ask_llm(messages: List[dict], temperature: float = 0.4, max_tokens: int = 3500) -> str:
     last_err = "कोई भी फ्री ओपन-सोर्स मॉडल उपलब्ध नहीं है।"
     headers = openrouter_headers()
-    for model in MODELS:
+    models = get_live_free_models()
+    for model in models:
         payload = json.dumps({
             "model": model,
             "messages": messages,
@@ -106,7 +131,7 @@ def ask_llm(messages: List[dict], temperature: float = 0.4, max_tokens: int = 35
         }).encode("utf-8")
         req = urllib.request.Request(OPENROUTER_URL, data=payload, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=55) as resp:
+            with urllib.request.urlopen(req, timeout=40) as resp:
                 data = json.loads(resp.read().decode("utf-8", errors="replace"))
             content = (
                 data.get("choices", [{}])[0]
@@ -116,11 +141,13 @@ def ask_llm(messages: List[dict], temperature: float = 0.4, max_tokens: int = 35
             if content and content.strip():
                 return content.strip()
         except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", errors="replace")[:180]
+            body = e.read().decode("utf-8", errors="replace")[:160]
             last_err = f"{model} ({e.code}): {body}"
         except Exception as e:
             last_err = f"{model}: {e}"
-    raise HTTPException(status_code=502, detail=f"AI मॉडल व्यस्त हैं। कृपया थोड़ी देर बाद कोशिश करें। ({last_err})")
+    # अगली बार के लिए मॉडल लिस्ट रीफ्रेश कर दें
+    _MODEL_CACHE["ts"] = 0.0
+    raise HTTPException(status_code=502, detail=f"फ्री AI मॉडल अभी व्यस्त हैं। 10 सेकंड बाद फिर कोशिश करें। ({last_err})")
 
 
 def stream_llm(messages: List[dict]):
@@ -131,18 +158,18 @@ def stream_llm(messages: List[dict]):
         return
 
     last_err = ""
-    for model in MODELS:
+    for model in get_live_free_models():
         payload = json.dumps({
             "model": model,
             "messages": messages,
             "stream": True,
             "temperature": 0.6,
-            "max_tokens": 2500,
+            "max_tokens": 3500,
         }).encode("utf-8")
         req = urllib.request.Request(OPENROUTER_URL, data=payload, headers=headers, method="POST")
         sent_any = False
         try:
-            with urllib.request.urlopen(req, timeout=55) as resp:
+            with urllib.request.urlopen(req, timeout=45) as resp:
                 for raw_line in resp:
                     line = raw_line.decode("utf-8", errors="replace").strip()
                     if not line.startswith("data:"):
@@ -169,6 +196,7 @@ def stream_llm(messages: List[dict]):
             if sent_any:
                 return
 
+    _MODEL_CACHE["ts"] = 0.0
     yield f"⚠️ सभी फ्री ओपन-सोर्स मॉडल अभी व्यस्त हैं ({last_err})। कृपया 10 सेकंड बाद फिर कोशिश करें।"
 
 
@@ -186,12 +214,7 @@ def run_python_safe(code: str) -> tuple:
         f.write(code)
         path = f.name
     try:
-        proc = subprocess.run(
-            [sys.executable, path],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
+        proc = subprocess.run([sys.executable, path], capture_output=True, text=True, timeout=10)
         if proc.returncode == 0:
             return True, proc.stdout.strip(), ""
         return False, proc.stdout.strip(), (proc.stderr or "Execution error").strip()
@@ -206,14 +229,13 @@ def run_python_safe(code: str) -> tuple:
 
 def fetch_web_snippets(query: str) -> str:
     url = "https://lite.duckduckgo.com/lite/?q=" + urllib.parse.quote_plus(query)
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 MYRA-OpenSource/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 MYRA-OpenSource/5.1"})
     try:
         with urllib.request.urlopen(req, timeout=12) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
         text = re.sub(r"<script[\s\S]*?</script>|<style[\s\S]*?</style>", " ", raw, flags=re.I)
         text = html.unescape(re.sub(r"<[^>]+>", " ", text))
-        text = re.sub(r"\s+", " ", text).strip()
-        return text[:3500]
+        return re.sub(r"\s+", " ", text).strip()[:3500]
     except Exception:
         return ""
 
@@ -245,7 +267,7 @@ class FixReq(BaseModel):
 
 @app.get("/")
 def health():
-    return {"status": "online", "name": "MYRA Open-Source AI", "version": "5.0", "models": MODELS}
+    return {"status": "online", "name": "MYRA Open-Source AI", "version": "5.1", "models": get_live_free_models()}
 
 
 @app.post("/chat-stream")
@@ -266,12 +288,11 @@ def code_agent(req: CodeReq, x_api_key: Optional[str] = Header(default=None)):
     if not task:
         raise HTTPException(status_code=400, detail="कोड के लिए टास्क लिखें।")
 
-    # डिफ़ॉल्ट रूप से कोई भी ऐप/टूल मांगने पर सीधे चलने वाला HTML5 Web App बनेगा
     if not wants_python(task):
         raw = ask_llm(
             [
                 {"role": "system", "content": SYSTEM_APP_PROMPT},
-                {"role": "user", "content": f"Build a complete, ready-to-use mobile web app for: {task}"},
+                {"role": "user", "content": f"Build a complete, compact, ready-to-use mobile web app for: {task}"},
             ],
             temperature=0.3,
             max_tokens=4000,
@@ -279,7 +300,6 @@ def code_agent(req: CodeReq, x_api_key: Optional[str] = Header(default=None)):
         code = extract_code(raw, prefer_html=True)
         return {"lang": "html", "status": "success", "final_code": code, "output": "", "history": [1]}
 
-    # Python कोड मांगने पर ऑटो-टेस्ट और ऑटो-फिक्स लूप
     retries = max(1, min(req.max_retries, 3))
     history = []
     code = ""
